@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+    <head>
+        <title th:text="${page.title}">Page</title>
+    </head>
+    <body>
+        <a th:href="@{/pages}">&larr; All pages</a>
+        <h1 th:text="${page.title}">Title</h1>
+        <p th:text="${page.bodyContent}">Content</p>
+        <small>Last updated: <span th:text="${page.modified}"></span></small>
+        <div>
+            <a th:href="@{/pages/{id}/edit(id=${page.id})}">Edit</a>
+            <form th:action="@{/pages/{id}/delete(id=${page.id})}" method="post" style="display:inline">
+                <button type="submit">Delete</button>
+            </form>
+        </div>
+    </body>
+</html>

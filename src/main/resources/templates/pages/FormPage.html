@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Page Form</title>
+</head>
+<body>
+<h1 th:text="${editId != null ? 'Edit Page' : 'New Page'}"></h1>
+<form th:action="${editId != null ? '/pages/' + editId : '/pages'}"
+      th:object="${pageForm}" method="post">
+    <div>
+        <label>Title</label>
+        <input type="text" th:field="*{title}" />
+    </div>
+    <div>
+        <label>Content</label>
+        <textarea th:field="*{bodyContent}" rows="15" cols="60"></textarea>
+    </div>
+    <button type="submit">Save</button>
+</form>
+</body>
+</html>
