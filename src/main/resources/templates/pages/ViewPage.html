@@ -4,6 +4,10 @@
     <meta charset="UTF-8">
     <title th:text="${targetPage.title} + ' – DevWiki'">Page</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
 </head>
 <body>
 <div class="layout">
@@ -44,8 +48,11 @@
             </div>
         </div>
 
-        <!-- Content — Phase 3 will replace th:text with Markdown-rendered th:utext -->
-        <div class="page-content" th:text="${targetPage.bodyContent}"></div>
+        <!-- Phase 3: markdownContent is bodyContent already rendered to HTML
+             by MarkdownService. th:utext (NOT th:text) outputs it unescaped —
+             safe here because it's our own content run through our own
+             renderer, not arbitrary user/internet input. -->
+        <div class="page-content" th:utext="${markdownContent}"></div>
 
         <!-- Sub-pages listed below the content -->
         <section th:if="${not #lists.isEmpty(targetPage.childrenPages)}" class="subpages">
@@ -67,5 +74,9 @@
 
     </main>
 </div>
+
+<!-- highlight.js scans for <pre><code> blocks after load — exactly what
+     CommonMark emits for fenced ``` code blocks — and adds highlighting. -->
+<script>hljs.highlightAll();</script>
 </body>
 </html>

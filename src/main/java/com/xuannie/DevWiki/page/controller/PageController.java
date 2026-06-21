@@ -38,7 +38,21 @@ public class PageController {
     }
 
     /**
-     * RESTful Methods
+     * Markdown Endpoints for Search
+     */
+    @GetMapping("/search")
+    public String search(
+            @RequestParam(required = false) String searchQuery,
+            Model model
+    ) {
+        List<Page> searchResults = pageService.search(searchQuery);
+        model.addAttribute("searchQuery", searchQuery);
+        model.addAttribute("searchResults", searchResults);
+        return "pages/search-results";
+    }
+
+    /**
+     * RESTful Endpoints
      *
      * Model is how Spring passes data to the Thymeleaf Template
      * @GetMapping just needs whatever after /pages since applies to all
@@ -64,6 +78,8 @@ public class PageController {
         Page targetPage = pageService.findById(pageId);
         model.addAttribute("targetPage", targetPage);
         model.addAttribute("targetNotebook", targetPage.getNotebook());
+        // Add Markdown content that needs to be rendered to HTML
+        model.addAttribute("markdownContent", pageService.renderMarkdownContent(targetPage));
 
         // Fill individual data
         addSidebarData(model, notebookId);

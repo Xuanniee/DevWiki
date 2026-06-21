@@ -40,4 +40,11 @@ public interface PageRepository extends JpaRepository<Page, Long> {
      */
     @Query("SELECT p FROM Page p WHERE p.notebook.id = :notebookId AND p.parentPage IS NULL ORDER BY p.title ASC")
     List<Page> findRootPagesWithChildren(@Param("notebookId") Long notebookId);
+
+
+    // Spring Data derives this query from the method name alone —
+    // no @Query needed. Case-insensitive substring match on both fields.
+    // Replace in later phases
+    List<Page> findByTitleContainingIgnoreCaseOrBodyContentContainingIgnoreCase(
+            String titleTerm, String contentTerm);
 }

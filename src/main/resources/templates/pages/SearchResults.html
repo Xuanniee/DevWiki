@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Search – DevWiki</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="layout">
+
+    <div th:insert="~{fragments/sidebar :: sidebar}"></div>
+
+    <main class="main-content">
+
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+            <a th:href="@{/notebooks}">Notebooks</a>
+            <span class="breadcrumb__sep">/</span>
+            <span aria-current="page">Search</span>
+        </nav>
+
+        <div class="page-header">
+            <h1>Search</h1>
+        </div>
+
+        <form th:action="@{/search}" method="get" class="search-form">
+            <input type="text" name="q" th:value="${query}"
+                   placeholder="Search titles and content..." class="search-form__input">
+            <button type="submit" class="btn">Search</button>
+        </form>
+
+        <h2 th:if="${searchQuery != null and !searchQuery.isBlank()}"
+            th:text="'Results for &quot;' + ${searchQuery} + '&quot;'">
+        </h2>
+
+        <p th:if="${searchQuery != null and !searchQuery.isBlank() and #lists.isEmpty(searchResults)}">
+            No pages matched your search.
+        </p>
+
+        <ul class="card-list" th:if="${not #lists.isEmpty(searchResults)}">
+            <li th:each="result : ${searchResults}" class="card">
+                <a th:href="@{/notebooks/{nid}/pages/{pid}(nid=${result.notebook.id}, pid=${result.id})}"
+                   th:text="${result.title}"
+                   class="card__title">
+                </a>
+                <p class="card__snippet"
+                   th:text="${#strings.abbreviate(result.bodyContent, 160)}">
+                </p>
+                <span class="card__meta" th:text="${result.notebook.name}"></span>
+            </li>
+        </ul>
+
+    </main>
+</div>
+</body>
+</html>

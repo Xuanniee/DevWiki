@@ -22,15 +22,43 @@ public class PageService {
     // Reference to DB for Pages
     private final PageRepository pageRepository;
     private final NotebookRepository notebookRepository;
+    private final MarkdownService markdownService;
 
     /**
      * Constructor that uses DI to inject a PageRepo after creating it first
      * @param pageRepository
      * @param notebookRepository
      */
-    public PageService(PageRepository pageRepository, NotebookRepository notebookRepository) {
+    public PageService(
+            PageRepository pageRepository,
+            NotebookRepository notebookRepository,
+            MarkdownService markdownService
+    ) {
         this.pageRepository = pageRepository;
         this.notebookRepository = notebookRepository;
+        this.markdownService = markdownService;
+    }
+
+    /**
+     * Markdown Methods for rendering and searching Markdown
+     */
+    // 1. Renders a Page's MD content to HTML for display
+    public String renderMarkdownContent(Page page) {
+        // Retrieve the bodyContent and transalte to HTML
+        return markdownService.toHtml(page.getBodyContent());
+    }
+
+    // 2. Searches for Pages that contain a search term in their title or content
+    public List<Page> search(String searchTerm) {
+        // Check if empty search term
+        if (searchTerm == null || searchTerm.isBlank()) {
+            // Return empty list
+            return List.of();
+        }
+
+        // Otherwise, search for Pages with the term in their title or content (case-insensitive)
+        return pageRepository
+                .findByTitleContainingIgnoreCaseOrBodyContentContainingIgnoreCase(searchTerm, searchTerm);
     }
 
     /**
