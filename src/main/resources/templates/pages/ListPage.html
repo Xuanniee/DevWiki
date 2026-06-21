@@ -1,15 +1,43 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-    <head>
-        <title>CS Wiki</title>
-    </head>
-    <body>
-        <h1>CS Wiki</h1>
-        <a th:href="@{/pages/new}">+ New Page</a>
-        <ul>
-            <li th:each="page : ${pages}">
-                <a th:href="@{/pages/{id}(id=${page.id})}" th:text="${page.title}">Title</a>
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${targetNotebook.name} + ' – DevWiki'">Pages</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="layout">
+
+    <div th:insert="~{fragments/sidebar :: sidebar}"></div>
+
+    <main class="main-content">
+        <div class="page-header">
+            <h1 th:text="${targetNotebook.name}">Notebook</h1>
+            <a th:href="@{/notebooks/{id}/pages/new(id=${targetNotebook.id})}"
+               class="btn btn--primary">New Page</a>
+        </div>
+
+        <p th:if="${sidebarRootPages.empty}" class="empty-state">
+            No pages yet.
+            <a th:href="@{/notebooks/{id}/pages/new(id=${targetNotebook.id})}">Create the first one.</a>
+        </p>
+
+        <!-- Same root pages the sidebar tree shows — sub-pages are visible there -->
+        <ul class="card-list" th:unless="${sidebarRootPages.empty}">
+            <li th:each="rootPage : ${sidebarRootPages}" class="card">
+                <div class="card__body">
+                    <a th:href="@{/notebooks/{nid}/pages/{pid}(nid=${targetNotebook.id}, pid=${rootPage.id})}"
+                       th:text="${rootPage.title}"
+                       class="card__title">
+                    </a>
+                    <span th:if="${not #lists.isEmpty(rootPage.childrenPages)}"
+                          class="badge"
+                          th:text="${#lists.size(rootPage.childrenPages)} + ' sub-pages'">
+          </span>
+                </div>
             </li>
         </ul>
-    </body>
+    </main>
+</div>
+</body>
 </html>

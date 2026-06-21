@@ -1,18 +1,71 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-    <head>
-        <title th:text="${page.title}">Page</title>
-    </head>
-    <body>
-        <a th:href="@{/pages}">&larr; All pages</a>
-        <h1 th:text="${page.title}">Title</h1>
-        <p th:text="${page.bodyContent}">Content</p>
-        <small>Last updated: <span th:text="${page.modified}"></span></small>
-        <div>
-            <a th:href="@{/pages/{id}/edit(id=${page.id})}">Edit</a>
-            <form th:action="@{/pages/{id}/delete(id=${page.id})}" method="post" style="display:inline">
-                <button type="submit">Delete</button>
-            </form>
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${targetPage.title} + ' – DevWiki'">Page</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="layout">
+
+    <div th:insert="~{fragments/sidebar :: sidebar}"></div>
+
+    <main class="main-content">
+
+        <!-- Breadcrumb: Notebooks > NotebookName > Parent? > Current -->
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+            <a th:href="@{/notebooks}">Notebooks</a>
+            <span class="breadcrumb__sep">/</span>
+            <a th:href="@{/notebooks/{id}/pages(id=${targetNotebook.id})}"
+               th:text="${targetNotebook.name}">
+            </a>
+            <th:block th:if="${targetPage.parentPage != null}">
+                <span class="breadcrumb__sep">/</span>
+                <a th:href="@{/notebooks/{nid}/pages/{pid}(nid=${targetNotebook.id}, pid=${targetPage.parentPage.id})}"
+                   th:text="${targetPage.parentPage.title}">
+                </a>
+            </th:block>
+            <span class="breadcrumb__sep">/</span>
+            <span th:text="${targetPage.title}" aria-current="page"></span>
+        </nav>
+
+        <div class="page-header">
+            <h1 th:text="${targetPage.title}">Page Title</h1>
+            <div class="page-actions">
+                <a th:href="@{/notebooks/{nid}/pages/{pid}/edit(nid=${targetNotebook.id}, pid=${targetPage.id})}"
+                   class="btn">Edit</a>
+                <a th:href="@{/notebooks/{nid}/pages/new(nid=${targetNotebook.id}, parentPageId=${targetPage.id})}"
+                   class="btn">Add Sub-page</a>
+                <form th:action="@{/notebooks/{nid}/pages/{pid}/delete(nid=${targetNotebook.id}, pid=${targetPage.id})}"
+                      method="post"
+                      onsubmit="return confirm('Delete this page and all its sub-pages?')">
+                    <button type="submit" class="btn btn--danger">Delete</button>
+                </form>
+            </div>
         </div>
-    </body>
+
+        <!-- Content — Phase 3 will replace th:text with Markdown-rendered th:utext -->
+        <div class="page-content" th:text="${targetPage.bodyContent}"></div>
+
+        <!-- Sub-pages listed below the content -->
+        <section th:if="${not #lists.isEmpty(targetPage.childrenPages)}" class="subpages">
+            <h2>Sub-pages</h2>
+            <ul class="card-list">
+                <li th:each="child : ${targetPage.childrenPages}" class="card">
+                    <a th:href="@{/notebooks/{nid}/pages/{pid}(nid=${targetNotebook.id}, pid=${child.id})}"
+                       th:text="${child.title}"
+                       class="card__title">
+                    </a>
+                </li>
+            </ul>
+        </section>
+
+        <footer class="page-meta">
+            Last updated
+            <time th:text="${#temporals.format(targetPage.modified, 'dd MMM yyyy, HH:mm')}"></time>
+        </footer>
+
+    </main>
+</div>
+</body>
 </html>

@@ -1,21 +1,74 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
-    <title>Page Form</title>
+    <meta charset="UTF-8">
+    <title th:text="${targetPage != null} ? 'Edit: ' + ${targetPage.title} : 'New Page'">Page Form</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
-<h1 th:text="${editId != null ? 'Edit Page' : 'New Page'}"></h1>
-<form th:action="${editId != null ? '/pages/' + editId : '/pages'}"
-      th:object="${pageForm}" method="post">
-    <div>
-        <label>Title</label>
-        <input type="text" th:field="*{title}" />
-    </div>
-    <div>
-        <label>Content</label>
-        <textarea th:field="*{bodyContent}" rows="15" cols="60"></textarea>
-    </div>
-    <button type="submit">Save</button>
-</form>
+<div class="layout">
+
+    <div th:insert="~{fragments/sidebar :: sidebar}"></div>
+
+    <main class="main-content">
+        <h1 th:text="${targetPage != null}
+                  ? 'Edit: ' + ${targetPage.title}
+                  : 'New Page in ' + ${targetNotebook.name}">
+        </h1>
+
+        <!--
+          targetPage == null  → POST /notebooks/{nid}/pages             (create)
+          targetPage != null  → POST /notebooks/{nid}/pages/{pid}       (update)
+        -->
+        <form th:action="${targetPage != null}
+                      ? @{/notebooks/{nid}/pages/{pid}(nid=${targetNotebook.id}, pid=${targetPage.id})}
+                      : @{/notebooks/{nid}/pages(nid=${targetNotebook.id})}"
+              method="post"
+              class="form">
+
+            <div class="form-group">
+                <label for="title">Title</label>
+                <input id="title"
+                       name="title"
+                       type="text"
+                       th:value="${targetPage != null} ? ${targetPage.title} : ''"
+                       required
+                       placeholder="Page title">
+            </div>
+
+            <!-- Parent page selector -->
+            <div class="form-group">
+                <label for="parentPageId">Parent Page <span class="label-hint">(optional)</span></label>
+                <select id="parentPageId" name="parentPageId">
+                    <option value="">— None (top-level) —</option>
+                    <option th:each="p : ${targetAllPages}"
+                            th:value="${p.id}"
+                            th:text="${p.title}"
+                            th:selected="${targetPage != null and targetPage.parentPage != null and p.id == targetPage.parentPage.id}
+                              or (targetPage == null and p.id == selectedParentPageId)">
+                    </option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="bodyContent">Content</label>
+                <textarea id="bodyContent"
+                          name="bodyContent"
+                          rows="22"
+                          th:text="${targetPage != null} ? ${targetPage.bodyContent} : ''"
+                          placeholder="Write your notes here…"></textarea>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn--primary">Save</button>
+                <a th:href="${targetPage != null}
+                     ? @{/notebooks/{nid}/pages/{pid}(nid=${targetNotebook.id}, pid=${targetPage.id})}
+                     : @{/notebooks/{nid}/pages(nid=${targetNotebook.id})}"
+                   class="btn">Cancel</a>
+            </div>
+        </form>
+    </main>
+
+</div>
 </body>
 </html>

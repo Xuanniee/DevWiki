@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${targetNotebook.id != null} ? 'Edit Notebook' : 'New Notebook'">Notebook Form</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="layout">
+
+    <main class="main-content main-content--centered">
+        <h1 th:text="${targetNotebook.id != null} ? 'Edit Notebook' : 'New Notebook'"></h1>
+
+        <!--
+          If targetNotebook.id exists  → POST /notebooks/{id}/edit
+          Otherwise                    → POST /notebooks
+        -->
+        <form th:action="${targetNotebook.id != null}
+                      ? @{/notebooks/{id}/edit(id=${targetNotebook.id})}
+                      : @{/notebooks}"
+              method="post"
+              class="form">
+
+            <div class="form-group">
+                <label for="name">Name</label>
+                <input id="name"
+                       name="name"
+                       type="text"
+                       th:value="${targetNotebook.name}"
+                       required
+                       placeholder="e.g. Algorithms, Networking, OS">
+            </div>
+
+            <div class="form-group">
+                <label for="description">Description <span class="label-hint">(optional)</span></label>
+                <textarea id="description"
+                          name="description"
+                          th:text="${targetNotebook.description}"
+                          placeholder="What goes in this notebook?"></textarea>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn--primary">Save</button>
+                <a th:href="${targetNotebook.id != null}
+                     ? @{/notebooks/{id}/pages(id=${targetNotebook.id})}
+                     : @{/notebooks}"
+                   class="btn">Cancel</a>
+            </div>
+        </form>
+    </main>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Notebooks – DevWiki</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="layout">
+
+    <main class="main-content main-content--centered">
+        <div class="page-header">
+            <h1>Your Notebooks</h1>
+            <a th:href="@{/notebooks/new}" class="btn btn--primary">New Notebook</a>
+        </div>
+
+        <p th:if="${retrievedNotebooks.empty}" class="empty-state">
+            No notebooks yet. Create one to start organising your CS notes.
+        </p>
+
+        <ul class="card-list" th:unless="${retrievedNotebooks.empty}">
+            <li th:each="nb : ${retrievedNotebooks}" class="card">
+                <div class="card__body">
+                    <a th:href="@{/notebooks/{id}/pages(id=${nb.id})}"
+                       th:text="${nb.name}"
+                       class="card__title">
+                    </a>
+                    <p th:if="${nb.description}" th:text="${nb.description}" class="card__description"></p>
+                </div>
+                <div class="card__actions">
+                    <a th:href="@{/notebooks/{id}/edit(id=${nb.id})}" class="btn btn--small">Edit</a>
+                    <form th:action="@{/notebooks/{id}/delete(id=${nb.id})}" method="post"
+                          onsubmit="return confirm('Delete this notebook and all its pages?')">
+                        <button type="submit" class="btn btn--small btn--danger">Delete</button>
+                    </form>
+                </div>
+            </li>
+        </ul>
+    </main>
+
+</div>
+</body>
+</html>

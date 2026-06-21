@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!--
+  sidebar fragment — insert with:
+  <div th:insert="~{fragments/sidebar :: sidebar}"></div>
+
+  Reads sidebarNotebooks / sidebarRootPages, set by PageController.addSidebarData()
+  on every page request, plus targetNotebook / targetPage (set per-route) which are
+  used only for highlighting the currently active link.
+
+  Only shows: the notebook list, and (if a notebook is selected) its root-level
+  pages. Child/nested pages are intentionally not rendered here.
+-->
+<nav th:fragment="sidebar" class="sidebar">
+
+    <!-- Notebook switcher -->
+    <div class="sidebar-section">
+        <div class="sidebar-heading-row">
+            <h2 class="sidebar-heading">Notebooks</h2>
+            <a th:href="@{/notebooks/new}" class="btn-icon" title="New notebook">+</a>
+        </div>
+        <ul class="notebook-list">
+            <li th:each="nb : ${sidebarNotebooks}">
+                <a th:href="@{/notebooks/{id}/pages(id=${nb.id})}"
+                   th:text="${nb.name}"
+                   th:classappend="${targetNotebook != null and nb.id == targetNotebook.id} ? 'active' : ''">
+                </a>
+            </li>
+        </ul>
+    </div>
+
+    <!-- Root-level pages for the currently open notebook -->
+    <div class="sidebar-section" th:if="${targetNotebook != null}">
+        <div class="sidebar-heading-row">
+            <h2 class="sidebar-heading" th:text="${targetNotebook.name}">Pages</h2>
+            <a th:href="@{/notebooks/{id}/pages/new(id=${targetNotebook.id})}"
+               class="btn-icon" title="New page">+</a>
+        </div>
+
+        <ul class="page-tree">
+            <li th:each="rootPage : ${sidebarRootPages}" class="tree-node">
+                <div class="tree-node__row">
+                    <a th:href="@{/notebooks/{nid}/pages/{pid}(nid=${rootPage.notebook.id}, pid=${rootPage.id})}"
+                       th:text="${rootPage.title}"
+                       th:classappend="${targetPage != null and rootPage.id == targetPage.id} ? 'active' : ''"
+                       class="tree-link">
+                    </a>
+                    <a th:href="@{/notebooks/{nid}/pages/new(nid=${rootPage.notebook.id}, parentPageId=${rootPage.id})}"
+                       class="btn-icon btn-icon--small" title="Add sub-page">+</a>
+                </div>
+            </li>
+        </ul>
+    </div>
+
+</nav>
+
+</body>
+</html>
